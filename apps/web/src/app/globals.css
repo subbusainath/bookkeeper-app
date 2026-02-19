@@ -1,0 +1,93 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Fresh Teal Design — Light Mode */
+    --background: 166 100% 98%;        /* #f0fdfb */
+    --foreground: 174 61% 19%;         /* #134e4a */
+    --card: 0 0% 100%;
+    --card-foreground: 174 61% 19%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 174 61% 19%;
+    --primary: 173 80% 40%;            /* #14b8a6 teal-500 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 166 76% 90%;          /* #ccfbf1 */
+    --secondary-foreground: 174 61% 19%;
+    --muted: 166 60% 95%;
+    --muted-foreground: 174 30% 45%;
+    --accent: 166 76% 90%;
+    --accent-foreground: 174 61% 19%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 166 40% 88%;
+    --input: 166 40% 88%;
+    --ring: 173 80% 40%;
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-sans font-semibold tracking-tight;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-brand-200 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-brand-300;
+  }
+}
+
+@layer components {
+  .page-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-title {
+    @apply text-3xl font-bold text-brand-900 tracking-tight;
+  }
+
+  .section-subtitle {
+    @apply text-lg text-brand-700/70 mt-2 font-normal;
+  }
+
+  /* Builder panel */
+  .builder-panel {
+    @apply h-full overflow-y-auto bg-white border-r border-border;
+  }
+
+  .builder-preview {
+    @apply h-full overflow-auto bg-brand-50;
+  }
+
+  /* Resume-specific print styles */
+  @media print {
+    body {
+      background: white;
+      color: black;
+    }
+    .no-print {
+      display: none !important;
+    }
+  }
+}
