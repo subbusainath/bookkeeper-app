@@ -1,14 +1,14 @@
 # ResumeForge
 
-A modern, ATS-optimized resume builder built with Next.js, Cloudflare Workers, and Clerk.
+A modern, ATS-optimized resume builder built with TanStack Start, Cloudflare Workers, and Clerk.
 
 ## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | Next.js 15 (App Router) + TypeScript |
+| Frontend | TanStack Start (TanStack Router + Vinxi) + TypeScript |
 | UI | shadcn/ui + Tailwind CSS (Fresh Teal design) |
-| Auth | Clerk |
+| Auth | Clerk (`@clerk/clerk-react`) |
 | Backend | Cloudflare Workers + Hono.js |
 | Database | Cloudflare D1 (SQLite) |
 | Storage | Cloudflare R2 |
@@ -20,10 +20,30 @@ A modern, ATS-optimized resume builder built with Next.js, Cloudflare Workers, a
 ```
 resume-builder/
 ├── apps/
-│   ├── web/          # Next.js frontend
-│   └── worker/       # Cloudflare Worker API
+│   ├── web/                        # TanStack Start frontend
+│   │   ├── app/
+│   │   │   ├── routes/             # File-based routes (TanStack Router)
+│   │   │   │   ├── __root.tsx      # Root document + ClerkProvider
+│   │   │   │   ├── index.tsx       # Landing page (/)
+│   │   │   │   ├── sign-in.tsx     # /sign-in
+│   │   │   │   ├── sign-up.tsx     # /sign-up
+│   │   │   │   ├── templates.tsx   # /templates
+│   │   │   │   ├── pricing.tsx     # /pricing
+│   │   │   │   ├── _authed.tsx     # Pathless auth-guard layout
+│   │   │   │   ├── _authed.dashboard.tsx
+│   │   │   │   ├── _authed.builder.$id.tsx
+│   │   │   │   └── _authed.settings.tsx
+│   │   │   ├── components/         # React components
+│   │   │   ├── hooks/              # useApi, useResumes, useAutosave
+│   │   │   ├── lib/                # api.ts, constants.ts, utils.ts
+│   │   │   ├── stores/             # Zustand resume store
+│   │   │   ├── router.tsx          # createRouter()
+│   │   │   ├── client.tsx          # Client entry (hydrateRoot)
+│   │   │   └── ssr.tsx             # SSR entry (createStartHandler)
+│   │   └── app.config.ts           # Vinxi/TanStack Start config
+│   └── worker/                     # Cloudflare Worker API
 └── packages/
-    └── shared/       # Shared TypeScript types and Zod schemas
+    └── shared/                     # Shared TypeScript types and Zod schemas
 ```
 
 ## Getting Started
@@ -44,7 +64,8 @@ pnpm install
 
 ```bash
 cp apps/web/.env.example apps/web/.env.local
-# Fill in your Clerk keys and Worker URL
+# VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
+# VITE_WORKER_URL=https://your-worker.workers.dev
 ```
 
 ### 3. Set up Cloudflare D1
@@ -72,11 +93,11 @@ wrangler secret put CLERK_PUBLISHABLE_KEY
 ### 6. Run development servers
 
 ```bash
-# Frontend
-pnpm dev
+# Frontend (TanStack Start / Vinxi)
+pnpm dev           # → http://localhost:3000
 
 # Worker (in a separate terminal)
-pnpm dev:worker
+pnpm dev:worker    # → http://localhost:8787
 ```
 
 ## Key Features
@@ -87,11 +108,17 @@ pnpm dev:worker
 - **PDF export** via Cloudflare Worker
 - **Clerk authentication** (email, Google, GitHub)
 - **Free/Pro plans** with D1-backed enforcement
-- **Secure** — CSP headers, signed R2 URLs, Zod validation, parameterized SQL
+- **SSR-ready** via TanStack Start + Vinxi
 
 ## Architecture Notes
 
-- All SQL lives in `apps/worker/src/db/queries.ts` (DRY)
-- All R2 operations go through `apps/worker/src/r2/storage.ts` (DRY)
+### Frontend (TanStack Start)
+- **Routing**: File-based via TanStack Router — `app/routes/` maps to URL paths
+- **Auth guard**: `_authed.tsx` pathless layout uses `useAuth()` to redirect unauthenticated users
+- **API client**: `lib/api.ts` exports `createApiClient(getToken)` — `useApi()` hook binds it to the current Clerk session token automatically
+- **State**: Single Zustand store (`stores/resume-store.ts`) owns all resume mutations
+
+### Backend (Cloudflare Worker)
+- All SQL in `apps/worker/src/db/queries.ts` — no inline SQL in routes (DRY)
+- All R2 operations via `apps/worker/src/r2/storage.ts` (DRY)
 - Shared types/schemas in `packages/shared` — consumed by both frontend and worker
-- Zustand store in `apps/web/src/stores/resume-store.ts` handles all resume state mutations
